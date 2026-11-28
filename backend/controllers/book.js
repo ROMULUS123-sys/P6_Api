@@ -1,5 +1,23 @@
 const Book = require("../models/Book")
 const fs = require('fs');
+const sharp = require('sharp');
+
+
+exports.rezizeImage = (req, res, next) => {
+    if(!req.file) return next()
+
+    req.file.filename = req.file.originalname.split(' ').join('_') + Date.now() + ".webp";
+  
+
+    sharp(req.file.buffer)
+    .resize(50, 50)
+    .toFormat("webp")
+    .webp({quality: 90})
+    .toFile(`./images/${req.file.filename}`)
+      .then(() => { next()})
+      .catch(error => { res.status(400).json( { error })})
+}
+
 
 exports.createBook = (req, res, next) => {
    const bookObject = JSON.parse(req.body.book);
@@ -11,11 +29,10 @@ exports.createBook = (req, res, next) => {
        imageUrl: `${req.protocol}://${req.get('host')}/images/${req.file.filename}`
    });
  
-   thing.save()
+   book.save()
    .then(() => { res.status(201).json({message: 'Objet enregistré !'})})
    .catch(error => { res.status(400).json( { error })})
 };
-
 
 exports.modifyBook = (req, res, next) => {
    const bookObject = req.file ? {
